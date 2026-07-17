@@ -19,6 +19,7 @@ export type AuthFileFieldsPatch = {
   websockets?: boolean;
   using_api?: boolean;
   note?: string;
+  auto_use_banked_reset?: boolean;
 };
 type AuthFileBatchFailure = { name: string; error: string };
 type AuthFileBatchUploadResponse = {
@@ -347,6 +348,16 @@ export const authFilesApi = {
 
   patchFields: (name: string, fields: AuthFileFieldsPatch) =>
     apiClient.patch('/auth-files/fields', { name, ...fields }),
+
+  /**
+   * Per-account Codex preference: auto-consume banked rate-limit resets when both
+   * weekly bars are depleted. Stored as auth file field auto_use_banked_reset.
+   */
+  setAutoUseBankedReset: (authIndex: string, enabled: boolean) =>
+    apiClient.put<{ status: string; auth_index?: string; auto_use_banked_reset?: boolean }>(
+      '/codex-auto-use-banked-reset',
+      { auth_index: authIndex, enabled }
+    ),
 
   uploadFiles: async (files: File[]): Promise<AuthFileBatchUploadResult> => {
     const requestedNames = files.map((file) => file.name);

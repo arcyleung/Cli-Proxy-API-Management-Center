@@ -405,7 +405,12 @@
     "plan_team": "Team",
     "plan_free": "Free",
     "plan_pro": "Pro 20x",
-    "plan_prolite": "Pro 5x"
+    "plan_prolite": "Pro 5x",
+    "auto_use_banked_reset_label": "Auto-use banked reset",
+    "auto_use_banked_reset_hint": "When enabled, refreshing quota auto-spends one banked reset if both Weekly and Spark weekly bars show 0% remaining",
+    "auto_use_banked_reset_enabled": "Enabled auto-use banked reset for \"{{name}}\"",
+    "auto_use_banked_reset_disabled": "Disabled auto-use banked reset for \"{{name}}\"",
+    "auto_use_banked_reset_failed": "Failed to update auto-use banked reset for \"{{name}}\": {{message}}"
   },
   "kimi_quota": {
     "title": "Kimi Quota",

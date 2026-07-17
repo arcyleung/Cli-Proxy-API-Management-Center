@@ -140,6 +140,7 @@ export function AuthFilesPage() {
     handleDeleteAll,
     handleDownload,
     handleStatusToggle,
+    handleAutoUseBankedResetChange,
     toggleSelect,
     selectAllVisible,
     invertVisibleSelection,
@@ -840,6 +841,7 @@ export function AuthFilesPage() {
                     onDelete={handleDelete}
                     onToggleStatus={handleStatusToggle}
                     onToggleSelect={toggleSelect}
+                    onAutoUseBankedResetChange={handleAutoUseBankedResetChange}
                   />
                 ))}
               </div>

@@ -405,7 +405,12 @@
     "plan_team": "Team",
     "plan_free": "Free",
     "plan_pro": "Pro 20x",
-    "plan_prolite": "Pro 5x"
+    "plan_prolite": "Pro 5x",
+    "auto_use_banked_reset_label": "自动使用 banked reset",
+    "auto_use_banked_reset_hint": "开启后，刷新额度时若主 Weekly 与 Spark weekly 均显示剩余 0%，将自动消耗 1 次 banked reset",
+    "auto_use_banked_reset_enabled": "已为 \"{{name}}\" 开启自动使用 banked reset",
+    "auto_use_banked_reset_disabled": "已为 \"{{name}}\" 关闭自动使用 banked reset",
+    "auto_use_banked_reset_failed": "更新 \"{{name}}\" 的自动使用 banked reset 失败：{{message}}"
   },
   "kimi_quota": {
     "title": "Kimi 额度",

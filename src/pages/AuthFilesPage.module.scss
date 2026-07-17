@@ -621,9 +621,28 @@
 .quotaCardActions {
   display: flex;
   justify-content: flex-end;
-  gap: $spacing-xs;
+  align-items: center;
+  gap: $spacing-sm;
   flex-wrap: wrap;
   padding-top: $spacing-xs;
+}
+
+.autoUseBankedResetToggle {
+  display: inline-flex;
+  align-items: center;
+  gap: $spacing-xs;
+  min-height: 32px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--border-color);
+  background: color-mix(in srgb, var(--bg-primary) 88%, var(--bg-secondary));
+}
+
+.autoUseBankedResetLabel {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  white-space: nowrap;
 }
 
 .quotaError {

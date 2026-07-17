@@ -677,6 +677,67 @@ const resetCodexQuota = async (file: AuthFileItem, t: TFunction): Promise<CodexQ
   return fetchCodexQuota(file, t);
 };
 
+const readFileAutoUseBankedReset = (file: AuthFileItem): boolean => {
+  const raw = file.auto_use_banked_reset ?? file['auto_use_banked_reset'];
+  if (typeof raw === 'boolean') return raw;
+  if (typeof raw === 'string') {
+    const trimmed = raw.trim().toLowerCase();
+    return trimmed === 'true' || trimmed === '1' || trimmed === 'yes' || trimmed === 'on';
+  }
+  return false;
+};
+
+const isCodexWindowDepleted = (window: CodexQuotaWindow | undefined): boolean => {
+  if (!window || window.usedPercent == null || !Number.isFinite(window.usedPercent)) {
+    return false;
+  }
+  return window.usedPercent >= 100;
+};
+
+/**
+ * Auto-consume only when:
+ * - account opted into auto_use_banked_reset
+ * - at least one banked reset credit remains
+ * - main Weekly (or monthly) AND Spark weekly are both fully used
+ *
+ * Note: the UI progress bars show remaining % = 100 - usedPercent, so "0%" on
+ * the bar means usedPercent is 100 (depleted).
+ */
+const shouldAutoConsumeCodexBankedReset = (file: AuthFileItem, data: CodexQuotaData): boolean => {
+  if (!readFileAutoUseBankedReset(file)) return false;
+  if ((data.rateLimitResetCreditsAvailableCount ?? 0) <= 0) return false;
+
+  const mainWeekly =
+    data.windows.find((window) => window.id === 'weekly') ??
+    data.windows.find((window) => window.id === 'monthly');
+  const sparkWeekly = data.windows.find((window) => {
+    const id = window.id.toLowerCase();
+    const label = `${window.label ?? ''} ${window.labelKey ?? ''}`.toLowerCase();
+    const isSpark = id.includes('spark') || label.includes('spark');
+    const isWeeklyLike =
+      id.includes('weekly') ||
+      id.includes('monthly') ||
+      window.labelKey === 'codex_quota.additional_secondary_window' ||
+      window.labelKey === 'codex_quota.additional_team_secondary_window';
+    return isSpark && isWeeklyLike;
+  });
+
+  return isCodexWindowDepleted(mainWeekly) && isCodexWindowDepleted(sparkWeekly);
+};
+
+const fetchCodexQuotaWithAutoBankedReset = async (
+  file: AuthFileItem,
+  t: TFunction
+): Promise<CodexQuotaData> => {
+  const data = await fetchCodexQuota(file, t);
+  if (!shouldAutoConsumeCodexBankedReset(file, data)) {
+    return data;
+  }
+  // Account opted in and both weekly bars are empty — spend one banked reset, then re-read usage.
+  await consumeCodexRateLimitResetCredit(file, t);
+  return fetchCodexQuota(file, t);
+};
+
 const formatAntigravityDuration = (t: TFunction, deltaMs: number): string => {
   const totalMinutes = Math.max(1, Math.ceil(deltaMs / 60000));
   const days = Math.floor(totalMinutes / 1440);
@@ -1318,7 +1379,8 @@ export const CODEX_CONFIG: QuotaConfig<CodexQuotaState, CodexQuotaData> = {
   type: 'codex',
   i18nPrefix: 'codex_quota',
   filterFn: (file) => isCodexFile(file) && !isDisabledAuthFile(file),
-  fetchQuota: fetchCodexQuota,
+  // Quota refresh also auto-consumes a banked reset when opted in and both weeklies are depleted.
+  fetchQuota: fetchCodexQuotaWithAutoBankedReset,
   resetQuota: resetCodexQuota,
   canResetQuota: (quota) => (quota.rateLimitResetCreditsAvailableCount ?? 0) > 0,
   storeSelector: (state) => state.codexQuota,

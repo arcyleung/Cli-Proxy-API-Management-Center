@@ -44,6 +44,7 @@ export type UseAuthFilesDataResult = {
   handleDeleteAll: (options: DeleteAllOptions) => void;
   handleDownload: (name: string) => Promise<void>;
   handleStatusToggle: (item: AuthFileItem, enabled: boolean) => Promise<void>;
+  handleAutoUseBankedResetChange: (fileName: string, enabled: boolean) => void;
   toggleSelect: (name: string) => void;
   selectAllVisible: (visibleFiles: AuthFileItem[]) => void;
   invertVisibleSelection: (visibleFiles: AuthFileItem[]) => void;
@@ -464,6 +465,14 @@ export function useAuthFilesData(): UseAuthFilesDataResult {
     [showNotification, t]
   );
 
+  const handleAutoUseBankedResetChange = useCallback((fileName: string, enabled: boolean) => {
+    setFiles((prev) =>
+      prev.map((file) =>
+        file.name === fileName ? { ...file, auto_use_banked_reset: enabled } : file
+      )
+    );
+  }, []);
+
   const batchSetStatus = useCallback(
     async (names: string[], enabled: boolean) => {
       if (batchStatusPendingRef.current) return;
@@ -655,6 +664,7 @@ export function useAuthFilesData(): UseAuthFilesDataResult {
     handleDeleteAll,
     handleDownload,
     handleStatusToggle,
+    handleAutoUseBankedResetChange,
     toggleSelect,
     selectAllVisible,
     invertVisibleSelection,
